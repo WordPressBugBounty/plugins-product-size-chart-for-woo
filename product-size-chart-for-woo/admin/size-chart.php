@@ -84,6 +84,9 @@ class Size_Chart {
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended
 		$post_type = isset( $_GET['post_type'] ) ? sanitize_text_field( wp_unslash( $_GET['post_type'] ) ) : '';
 		if ( 'pscw-size-chart' === $post_type ) {
+			if ( ! current_user_can( 'manage_woocommerce' ) ) {
+				return;
+			}
 			$user_id  = get_current_user_id();
 			$new_post = array(
 				'post_title'   => 'Size chart untitled',
@@ -92,9 +95,11 @@ class Size_Chart {
 				'post_type'    => 'pscw-size-chart',
 				'post_author'  => $user_id,
 			);
+			$new_post = apply_filters( 'pscw_new_size_chart_args', $new_post );
 
 			$post_id = wp_insert_post( $new_post );
-			if ( 0 !== $post_id ) {
+			if ( $post_id && ! is_wp_error( $post_id ) ) {
+				do_action( 'pscw_created_size_chart', $post_id, $new_post );
 				$random_product = $this->get_random_product();
 				$url            = admin_url( 'customize.php' ) . '?url=' . esc_url( get_permalink( $random_product[0] ) ) . '&pscw_id=' . $post_id . '&autofocus[panel]=pscw_size_chart_customizer&autofocus[section]=pscw_customizer_design&pscw_sizechart_mode=1';
 				wp_safe_redirect( $url );
@@ -157,10 +162,26 @@ class Size_Chart {
 			'has_archive'         => false,
 			'exclude_from_search' => true,
 			'publicly_queryable'  => false,
-			'capability_type'     => 'post'
+			'capability_type'     => array( 'pscw_size_chart', 'pscw_size_charts' ),
+			'map_meta_cap'        => true,
+			'capabilities'        => array(
+				'edit_posts'             => 'manage_woocommerce',
+				'edit_others_posts'      => 'manage_woocommerce',
+				'edit_private_posts'     => 'manage_woocommerce',
+				'edit_published_posts'   => 'manage_woocommerce',
+				'publish_posts'          => 'manage_woocommerce',
+				'read_private_posts'     => 'manage_woocommerce',
+				'delete_posts'           => 'manage_woocommerce',
+				'delete_others_posts'    => 'manage_woocommerce',
+				'delete_private_posts'   => 'manage_woocommerce',
+				'delete_published_posts' => 'manage_woocommerce',
+				'create_posts'           => 'manage_woocommerce',
+			),
 
 		);
+		$args = apply_filters( 'pscw_post_type_args', $args );
 		register_post_type( 'pscw-size-chart', $args );
+		do_action( 'pscw_registered_post_type', $args );
 	}
 
 	public static function instance() {

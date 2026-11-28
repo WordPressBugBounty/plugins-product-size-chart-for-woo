@@ -199,6 +199,30 @@ if ( ! function_exists( 'pscw_sanitize_spacing_array' ) ) {
 	}
 }
 
+if ( ! function_exists( 'pscw_sanitize_column_settings' ) ) {
+	/**
+	 * Allowlist column settings. Only a grid class like "pscw-customize-col-12" is valid.
+	 *
+	 * @param mixed $settings Raw column settings.
+	 * @return array
+	 */
+	function pscw_sanitize_column_settings( $settings ) {
+		$default = 'pscw-customize-col-12';
+		$class   = '';
+		if ( is_array( $settings ) && isset( $settings['class'] ) && is_scalar( $settings['class'] ) ) {
+			$class = trim( (string) $settings['class'] );
+		}
+		if ( ! preg_match( '/^pscw-customize-col-\d{1,2}$/', $class ) ) {
+			$class = $default;
+		}
+
+		$clean = apply_filters( 'pscw_sanitize_column_settings', array( 'class' => $class ), $settings );
+		do_action( 'pscw_sanitized_column_settings', $clean, $settings );
+
+		return $clean;
+	}
+}
+
 if ( ! function_exists( 'pscw_sanitize_interface' ) ) {
 	/**
 	 * Sanitize size-chart designer interface structure before storage.
@@ -231,6 +255,9 @@ if ( ! function_exists( 'pscw_sanitize_interface' ) ) {
 		}
 
 		if ( empty( $interface['elementsById'] ) || ! is_array( $interface['elementsById'] ) ) {
+			$sanitized = apply_filters( 'pscw_sanitized_interface', $sanitized, $interface );
+			do_action( 'pscw_after_sanitize_interface', $sanitized, $interface );
+
 			return $sanitized;
 		}
 
@@ -285,8 +312,8 @@ if ( ! function_exists( 'pscw_sanitize_interface' ) ) {
 					);
 				}
 			}
-			if ( isset( $element['settings'] ) && is_array( $element['settings'] ) ) {
-				$clean['settings'] = map_deep( $element['settings'], 'sanitize_text_field' );
+			if ( 'column' === $type ) {
+				$clean['settings'] = pscw_sanitize_column_settings( $element['settings'] ?? array() );
 			}
 			if ( isset( $element['margin'] ) ) {
 				$clean['margin'] = pscw_sanitize_spacing_array( $element['margin'] );
@@ -372,6 +399,9 @@ if ( ! function_exists( 'pscw_sanitize_interface' ) ) {
 
 			$sanitized['elementsById'][ $id ] = $clean;
 		}
+
+		$sanitized = apply_filters( 'pscw_sanitized_interface', $sanitized, $interface );
+		do_action( 'pscw_after_sanitize_interface', $sanitized, $interface );
 
 		return $sanitized;
 	}

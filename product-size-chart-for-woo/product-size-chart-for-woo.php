@@ -3,7 +3,7 @@
  * Plugin Name: Sizor Product Size Chart for WooCommerce
  * Plugin URI: https://villatheme.com/extensions/woo-product-size-chart/
  * Description: WooCommerce Size Chart lets customize and design size charts for specific products or categories, enhancing customer convenience and boosting sales.
- * Version: 2.1.6
+ * Version: 2.1.7
  * Author URI: https://villatheme.com
  * Author: VillaTheme
  * Copyright 2021-2026 VillaTheme.com. All rights reserved.
@@ -12,7 +12,7 @@
  * Requires at least: 5.2
  * Tested up to: 7.1
  * WC requires at least: 7.0
- * WC tested up to: 11.2
+ * WC tested up to: 11.3
  * Requires PHP: 7.4
  * License: GNU General Public License v3.0
  * License URI: https://www.gnu.org/licenses/gpl-3.0.html
@@ -50,7 +50,7 @@ if (!defined('PSCW_CONST_F')){
 	$plugin_dir = plugin_dir_path( __FILE__ );
 	// phpcs:enable
 	define( 'PSCW_CONST_F', [
-		'version'     => '2.1.6',
+		'version'     => '2.1.7',
 		'plugin_name' => 'Sizor Product Size Chart for WooCommerce',
 		'slug'        => 'pscw',
 		'assets_slug' => 'pscw-',

@@ -5,6 +5,15 @@ jQuery(document).ready(function ($) {
     "use strict";
 
     const api = wp.customize;
+
+    /* Escape a stored value before it is interpolated into an HTML attribute or text node */
+    const pscwEsc = (value) => String(value === null || value === undefined ? '' : value)
+        .replace(/&/g, '&amp;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+
     api.preview.bind("pscw_change_value", function (val) {
 
         const scContainer = $(".pscw_signature#pscw-container");
@@ -14,27 +23,27 @@ jQuery(document).ready(function ($) {
                 case "row":
                     let cols = [];
                     for (const colId in data?.colsData) {
-                        cols.push(`<div class="pscw-cols ${data?.colsData[colId].class}" id="${colId}"></div>`);
+                        cols.push(`<div class="pscw-cols ${pscwEsc(data?.colsData[colId].class)}" id="${pscwEsc(colId)}"></div>`);
                     }
-                    html.push(`<div class="pscw-row" id="${data.id}">${cols.join("")}</div>`)
+                    html.push(`<div class="pscw-row" id="${pscwEsc(data.id)}">${cols.join("")}</div>`)
                     break;
                 case "table":
                     let columns = [],
                         rows = [];
                     for (const column of data?.columns) {
-                        columns.push(`<th class="woo_sc_cell100"><input type="text" placeholder="..." style="width: ${(column.length + 3) + 'ch'};" value="${column}"></th>`);
+                        columns.push(`<th class="woo_sc_cell100"><input type="text" placeholder="..." style="width: ${(column.length + 3) + 'ch'};" value="${pscwEsc(column)}"></th>`);
                     }
                     for (const row of data?.rows) {
                         let cells = [];
                         let i = 0;
                         for (const cell of row) {
-                            cells.push(`<td class="${i === 0 ? 'pscw-first-child' : ''}"><input type="text" placeholder="..." value="${cell}" style="width: ${(cell.length + 3) + 'ch'};"></td>`);
+                            cells.push(`<td class="${i === 0 ? 'pscw-first-child' : ''}"><input type="text" placeholder="..." value="${pscwEsc(cell)}" style="width: ${(cell.length + 3) + 'ch'};"></td>`);
                             i++;
                         }
                         rows.push(`<tr>${cells.join("")}</tr>`);
                     }
                     html.push(`
-                    <div class="woo_sc_table_scroll woo_sc_table100" id="${data?.id}" style="margin: ${data?.margin.map(item => item + "px").join(" ")}; border-radius:${data?.borderRadius.map(item => item + "px").join(" ")}">
+                    <div class="woo_sc_table_scroll woo_sc_table100" id="${pscwEsc(data?.id)}" style="margin: ${data?.margin.map(item => item + "px").join(" ")}; border-radius:${data?.borderRadius.map(item => item + "px").join(" ")}">
                     <div class="woo_sc_table100-body" style="max-height: ${535 + 'px'};">
                         <div class="woo_sc_view_table">
                             <table class="woo_sc_view_table">
@@ -54,10 +63,10 @@ jQuery(document).ready(function ($) {
                     `);
                     break;
                 case "text":
-                    html.push(`<div class="pscw-text-editor-container" id="${data?.id}" style="margin: ${data?.margin.map(item => item + "px").join(" ")}"><div class="pscw-text-editor">${data?.value}</div><span class="pscw-customizing-edit">&#9998;</span></div>`);
+                    html.push(`<div class="pscw-text-editor-container" id="${pscwEsc(data?.id)}" style="margin: ${data?.margin.map(item => item + "px").join(" ")}"><div class="pscw-text-editor">${data?.value}</div><span class="pscw-customizing-edit">&#9998;</span></div>`);
                     break;
                 case "image":
-                    html.push(`<div class="pscw-image-container" id="${data?.id}"><img src="${data?.src}" alt="${data?.alt}" style="height: ${data?.height}${data?.heightUnit}; width: ${data?.width}${data?.widthUnit}; padding: ${data?.padding.map(item => item + "px").join(" ")}; margin:${data?.margin.map(item => item + "px").join(" ")};object-fit: ${data?.objectFit};"><span class="pscw-customizing-edit">&#9998;</span></div>`);
+                    html.push(`<div class="pscw-image-container" id="${pscwEsc(data?.id)}"><img src="${pscwEsc(data?.src)}" alt="${pscwEsc(data?.alt)}" style="height: ${data?.height}${data?.heightUnit}; width: ${data?.width}${data?.widthUnit}; padding: ${data?.padding.map(item => item + "px").join(" ")}; margin:${data?.margin.map(item => item + "px").join(" ")};object-fit: ${data?.objectFit};"><span class="pscw-customizing-edit">&#9998;</span></div>`);
                     break;
             }
             return html.join("");

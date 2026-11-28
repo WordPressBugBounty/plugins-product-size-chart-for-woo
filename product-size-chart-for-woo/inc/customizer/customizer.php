@@ -285,7 +285,15 @@ class Customizer {
 		if (empty( $interface )){
 			$interface = pscw_default_size_chart_interface();
 			update_post_meta( $current_sc_id, 'pscw_interface', $interface );
+		} elseif ( is_array( $interface ) && ! empty( $interface['elementsById'] ) && is_array( $interface['elementsById'] ) ) {
+			// Charts stored before the fix may carry markup in column settings; keep element ids untouched.
+			foreach ( $interface['elementsById'] as $element_id => $element ) {
+				if ( is_array( $element ) && isset( $element['type'] ) && 'column' === $element['type'] ) {
+					$interface['elementsById'][ $element_id ]['settings'] = pscw_sanitize_column_settings( $element['settings'] ?? array() );
+				}
+			}
 		}
+		$interface    = apply_filters( 'pscw_customizer_interface', $interface, $current_sc_id );
 		$pscw_data    = get_post_meta( $current_sc_id, 'pscw_data', true );
 		if ( ! isset( $pscw_data['all_products'] ) && isset( $pscw_data['assign'] ) ) {
 			$pscw_assign               = $pscw_data['assign'] ?? 'none';
@@ -353,10 +361,15 @@ class Customizer {
 			'sampleDataLink'     => PSCW_CONST_F['sample_data_url'] . 'sample_data.csv',
 		) );
 
+		do_action( 'pscw_customizer_controls_enqueued', $current_sc_id, $interface );
 	}
 
 	public function pscw_save_size_chart_data() {
 		check_ajax_referer( 'pscw_nonce', 'nonce' );
+
+		if ( ! current_user_can( 'manage_woocommerce' ) ) {
+			wp_send_json_error( null, 403 );
+		}
 
 		if ( ! isset( $_POST['pscwId'], $_POST['value'], $_POST['pscwData'] ) ) {
 			wp_send_json_error( null, 400 );
@@ -389,7 +402,10 @@ class Customizer {
 		if ( ! is_array( $raw_interface ) ) {
 			wp_send_json_error( null, 400 );
 		}
-		update_post_meta( $pscw_id, 'pscw_interface', pscw_sanitize_interface( $raw_interface ) );
+		$interface = pscw_sanitize_interface( $raw_interface );
+		update_post_meta( $pscw_id, 'pscw_interface', $interface );
+
+		do_action( 'pscw_saved_size_chart_data', $pscw_id, $interface, $pscw_data );
 
 		wp_send_json_success();
 	}

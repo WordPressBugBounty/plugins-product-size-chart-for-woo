@@ -6,6 +6,14 @@ jQuery(document).ready( function ( $ ) {
 
     let checkUniqueId = [];
 
+    /* Escape a stored value before it is interpolated into an HTML attribute or text node */
+    const pscwEsc = ( value ) => String( value === null || value === undefined ? '' : value )
+        .replace( /&/g, '&amp;' )
+        .replace( /"/g, '&quot;' )
+        .replace( /'/g, '&#39;' )
+        .replace( /</g, '&lt;' )
+        .replace( />/g, '&gt;' );
+
     window.pscwGenerateID = () => {
         let id = `ID_${Date.now()}`;
         if (checkUniqueId.includes(id)) {
@@ -255,20 +263,23 @@ jQuery(document).ready( function ( $ ) {
         }
 
         createUploadImage() {
-            const uploadImage = $( `<div class="pscw-customize-upload" id="${this.id || ""}"></div>` );
+            const uploadImage = $( `<div class="pscw-customize-upload" id="${pscwEsc( this.id || "" )}"></div>` );
             const { src, alt } = this.value;
             uploadImage.append( `<a href="javascript:void(0)" class="pscw-customize-image-wrap ${ src ? 'remove' : ''}">
-                <img src="${src || ''}" alt="${alt || ''}" class="pscw-customize-image">
+                <img class="pscw-customize-image">
                 <span class="pscw-customize-image-remove">&#x2715;</span>
                 </a>
                 <div>
                 <span class="customize-control-title">URL</span>
-                <input type="text" class="pscw-customize-image-url" value="${src || ''}">
+                <input type="text" class="pscw-customize-image-url">
                 </div>
                 <div>
                 <span class="customize-control-title">Alt</span>
-                <input type="text" class="pscw-customize-image-alt" value="${alt || ''}">
+                <input type="text" class="pscw-customize-image-alt">
                 </div>` );
+            uploadImage.find( ".pscw-customize-image" ).attr( { src: src || '', alt: alt || '' } );
+            uploadImage.find( ".pscw-customize-image-url" ).val( src || '' );
+            uploadImage.find( ".pscw-customize-image-alt" ).val( alt || '' );
 
             return uploadImage;
         }
@@ -345,8 +356,8 @@ jQuery(document).ready( function ( $ ) {
                         </div>`);
             let i = 0;
             for (const child of this.value.children) {
-                let toggleSectionItem = $(`<div class="pscw-customize-toggle-section-item ${i === 0 ? 'active' : ''}" id="${child.id}">
-                                        <span class="pscw-customize-toggle-section-item-title">${child.title}</span>
+                let toggleSectionItem = $(`<div class="pscw-customize-toggle-section-item ${i === 0 ? 'active' : ''}" id="${pscwEsc( child.id )}">
+                                        <span class="pscw-customize-toggle-section-item-title">${pscwEsc( child.title )}</span>
                                         <span class="pscw-customize-toggle-section-item-remove">&#x2715;</span></div>`);
 
                 toggleSection.find(".pscw-customize-toggle-section-list").append( toggleSectionItem );
@@ -493,7 +504,7 @@ jQuery(document).ready( function ( $ ) {
                         cols.push( this.renderLayoutItem( child, elements ) );
                     }
                     html.push( `
-                    <div class="pscw-customize-row" id="${element.id}">
+                    <div class="pscw-customize-row" id="${pscwEsc( element.id )}">
                         <span class="pscw-customize-row-remove">&#x2715;</span>
                         ${cols.join('')}
                     </div>` );
@@ -504,7 +515,7 @@ jQuery(document).ready( function ( $ ) {
                         children.push( this.renderLayoutItem( child, elements ) );
                     }
                     html.push(`
-                    <div class="pscw-customize-col ${element.settings.class}" id="${element.id}">
+                    <div class="pscw-customize-col ${pscwEsc( element.settings?.class )}" id="${pscwEsc( element.id )}">
                         <div class="pscw-customize-list-component pscw-connectedSortable">${children.join('')}</div>
                         <div class="pscw-customize-open-tab-component">&#65291;</div>
                     </div>`);
@@ -513,8 +524,8 @@ jQuery(document).ready( function ( $ ) {
                 case 'text':
                 case 'image':
                     html.push(`
-                    <div class="pscw-customize-component" id="${element.id}">
-                         ${element.type.charAt(0).toUpperCase() + element.type.slice(1)}
+                    <div class="pscw-customize-component" id="${pscwEsc( element.id )}">
+                         ${pscwEsc( element.type.charAt(0).toUpperCase() + element.type.slice(1) )}
                          <div class="pscw-customize-component-action pscw-customize-component-action__edit">&#9998;</div>
                          <div class="pscw-customize-component-action pscw-customize-component-action__remove">&#x2715;</div>
                     </div>

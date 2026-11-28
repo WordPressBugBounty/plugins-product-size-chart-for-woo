@@ -6,7 +6,7 @@ Requires at least: 5.2
 Requires PHP: 7.4
 WC requires at least: 7.0
 Tested up to: 7.1
-WC tested up to: 11.2
+WC tested up to: 11.3
 Stable tag: trunk
 License: GNU General Public License v3.0
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
@@ -212,7 +212,14 @@ And much more things are waiting for you discover
 
 == Changelog ==
 
-2026.11.07 - version 2.1.6
+2026.11.28 - version 2.1.7
+- Fixed: Stored XSS in the size chart designer - column settings are now allowlisted and stored values are escaped before they render in the designer and the live preview
+- Fixed: Saving designer data now requires the manage_woocommerce capability
+- Fixed: Only users with the manage_woocommerce capability can create, edit and delete size charts (dedicated post type capabilities)
+- Updated: Existing charts are cleaned of unsafe column settings when the designer loads
+- Updated: Compatible WooCommerce 11.3
+
+2026.11.07 – version 2.1.6
 - Fixed: Shortcode only renders published charts (or for users who can edit)
 - Fixed: Size chart CPT excluded from site search
 - Fixed: Unique storefront container ids; keep #pscw-container in customizer
